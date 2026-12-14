@@ -127,9 +127,6 @@ function intro() {
     <div class="card">
       <label class="field"><span>Your participant code or initials</span><input type="text" id="code" autocomplete="off"></label>
       <label class="field" id="gf"><span>Group (given in your invitation)</span><select id="group"><option value="">choose</option>${groups.map(x => `<option>${x}</option>`).join("")}</select></label>
-      <label class="field"><span>Your first language</span><input type="text" id="lang" autocomplete="off"></label>
-      <label class="field"><span>How well do you understand German?</span><select id="german"><option value="">choose</option><option>Not at all</option><option>A little</option><option>Well</option><option>Native speaker</option></select></label>
-      <label class="field"><span>Do you have a known hearing problem?</span><select id="hearing"><option value="">choose</option><option>No</option><option>Yes</option></select></label>
       <label><input type="checkbox" id="hp"> I am wearing headphones and I am in a quiet place.</label>
     </div>
     <p class="hint">The recordings come from the <a href="https://zenodo.org/records/16874898">Saarbruecken Voice Database</a>
@@ -138,8 +135,8 @@ function intro() {
     loudness and in part processed. Please do not pass them on.</p></div>`);
   const f = id => page.querySelector("#" + id);
   if (g) { f("group").value = g; f("gf").style.display = "none"; }
-  if (AUTO) { f("code").value = "autotest"; f("lang").value = "x"; f("german").selectedIndex = 1; f("hearing").selectedIndex = 1; f("hp").checked = true; if (!g) f("group").selectedIndex = 1; }
-  const ready = () => f("code").value.trim() && f("group").value && f("lang").value.trim() && f("german").value && f("hearing").value && f("hp").checked;
+  if (AUTO) { f("code").value = "autotest"; f("hp").checked = true; if (!g) f("group").selectedIndex = 1; }
+  const ready = () => f("code").value.trim() && f("group").value && f("hp").checked;
   const update = screen([page], ready, "Please fill in every field.", () => {
     const c = CFG.groups[f("group").value];
     const steps = [{ t: "demo" }, { t: "p1intro" }];
@@ -149,7 +146,7 @@ function intro() {
     steps.push({ t: "p3intro" });
     shuffle(c.p3).forEach(p => steps.push({ t: "p3", pair: shuffle(p) }));
     steps.push({ t: "done" });
-    S = { listener: { code: f("code").value.trim(), first_language: f("lang").value.trim(), german: f("german").value, hearing_problem: f("hearing").value },
+    S = { listener: { code: f("code").value.trim() },
           group: f("group").value, steps, ans: [], i: 0, started: new Date().toISOString(), finished: null };
     save(); render();
   }, "Start");
