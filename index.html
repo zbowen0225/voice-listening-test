@@ -7,7 +7,8 @@
 <title>Listening test</title>
 <!-- Template of the formal listening test; src/make_listening_formal.py fills in CFG and writes listening_formal/page/index.html.
      Static page: answers are kept in the browser (localStorage) and downloaded as a JSON file at the end.
-     index.html?g=A selects the listener group; index.html?autotest=1 answers at random without audio (for checking the flow). -->
+     index.html?g=A selects the listener group and &lang=zh preselects Chinese (the first page is always English);
+     index.html?autotest=1 answers at random without audio (for checking the flow). -->
 <style>
   :root { --ink: #1c1f23; --soft: #5b6470; --line: #d5d9de; --bg: #f6f7f8; --accent: #1f5fae; --ok: #1d7a46; }
   * { box-sizing: border-box; }
@@ -47,31 +48,142 @@
 <div id="bar"><div id="fill"></div></div>
 <main id="app"></main>
 <script>
-const CFG = {"build": "strat12-seed1-r4", "groups": {"A": {"p1": ["a42e15", "c52367", "da4625", "370003", "cdeffd", "c0c696", "0ddb7f", "25de37", "8b89e4", "11ab02", "30fa9a", "7abfc8", "14e0a1", "3851e1", "aae99a", "01d0c5", "d69660", "a54df6", "40dc19", "69bbc3", "064505", "7d5e84", "ac67dd", "73fb2d", "f35689", "c4bd87", "e37325", "363050", "df25a3", "5083ba", "5115c0", "081030", "b0fb76", "be8576", "8f7834", "41c210", "4fa267", "12bc95", "e5d4ee", "ebd27f", "74837e", "7ad608"], "p2": [{"ref": "a42e15", "items": ["c52367", "da4625", "370003", "cdeffd"]}, {"ref": "c0c696", "items": ["0ddb7f", "25de37", "8b89e4", "11ab02"]}, {"ref": "30fa9a", "items": ["7abfc8", "14e0a1", "3851e1", "aae99a"]}, {"ref": "01d0c5", "items": ["d69660", "a54df6", "40dc19", "69bbc3"]}, {"ref": "064505", "items": ["7d5e84", "ac67dd", "73fb2d", "f35689"]}, {"ref": "c4bd87", "items": ["e37325", "363050", "df25a3", "5083ba"]}, {"ref": "5115c0", "items": ["081030", "b0fb76", "be8576", "8f7834"]}, {"ref": "41c210", "items": ["4fa267", "12bc95", "e5d4ee", "ebd27f"]}]}, "B": {"p1": ["c6d4b4", "5ce3d0", "9cedc8", "c5d58c", "6d6462", "d70b0d", "e064bc", "4f7fb3", "78cf13", "462809", "ff8cd2", "482925", "785417", "371889", "a3ab38", "ce1812", "fa17bf", "f6b322", "e51864", "0ace10", "c5997e", "d3532b", "75eb5b", "2a1d25", "6009a2", "804ff7", "017db8", "a27529", "4332da", "6bd307", "1b1da7", "5d3855", "a216c5", "c47002", "064553", "a1d39b", "158a6e", "cf6e23", "44a46c", "f72f74", "74837e", "7ad608"], "p2": [{"ref": "c6d4b4", "items": ["5ce3d0", "9cedc8", "c5d58c", "6d6462"]}, {"ref": "d70b0d", "items": ["e064bc", "4f7fb3", "78cf13", "462809"]}, {"ref": "ff8cd2", "items": ["482925", "785417", "371889", "a3ab38"]}, {"ref": "ce1812", "items": ["fa17bf", "f6b322", "e51864", "0ace10"]}, {"ref": "c5997e", "items": ["d3532b", "75eb5b", "2a1d25", "6009a2"]}, {"ref": "804ff7", "items": ["017db8", "a27529", "4332da", "6bd307"]}, {"ref": "1b1da7", "items": ["5d3855", "a216c5", "c47002", "064553"]}, {"ref": "a1d39b", "items": ["158a6e", "cf6e23", "44a46c", "f72f74"]}]}, "C": {"p1": ["b7f16d", "8751a0", "df41a5", "759709", "0ff624", "583a21", "d70279", "94e205", "826e52", "82c99d", "c26e36", "c97f2f", "df9399", "310dc3", "cd67bc", "585271", "e50c19", "cc0385", "6c372c", "96e99b", "76e429", "e2b174", "12c2b1", "a90d0c", "3edc83", "8135de", "a763c3", "28cc53", "6e64e0", "de08b7", "dfe189", "324083", "c20df3", "ff031b", "3e435e", "2c28e0", "b2a927", "c60496", "20f0ba", "60512a", "74837e", "7ad608"], "p2": [{"ref": "b7f16d", "items": ["8751a0", "df41a5", "759709", "0ff624"]}, {"ref": "583a21", "items": ["d70279", "94e205", "826e52", "82c99d"]}, {"ref": "c26e36", "items": ["c97f2f", "df9399", "310dc3", "cd67bc"]}, {"ref": "585271", "items": ["e50c19", "cc0385", "6c372c", "96e99b"]}, {"ref": "76e429", "items": ["e2b174", "12c2b1", "a90d0c", "3edc83"]}, {"ref": "8135de", "items": ["a763c3", "28cc53", "6e64e0", "de08b7"]}, {"ref": "dfe189", "items": ["324083", "c20df3", "ff031b", "3e435e"]}, {"ref": "2c28e0", "items": ["b2a927", "c60496", "20f0ba", "60512a"]}]}}, "demos": [{"id": "aa3c68", "text": "Healthy voice, the German sentence (woman)"}, {"id": "9274c1", "text": "Healthy voice, the German sentence (man)"}, {"id": "6bc181", "text": "Healthy voice, the German sentence (another man). Healthy speakers differ in pitch and in the way they speak."}, {"id": "74b7c2", "text": "Healthy voice, English sentences"}, {"id": "386564", "text": "An unhealthy voice (hoarse and breathy). The recording itself is natural."}, {"id": "962610", "text": "A recording that sounds artificial and distorted (low overall quality)."}]};
+const CFG = {"build": "strat12-seed1-r5", "groups": {"A": {"p1": ["c6d4b4", "5ce3d0", "9cedc8", "c5d58c", "6d6462", "583a21", "d70279", "94e205", "826e52", "82c99d", "c26e36", "c97f2f", "df9399", "310dc3", "cd67bc", "30fa9a", "7abfc8", "14e0a1", "3851e1", "aae99a", "01d0c5", "d69660", "a54df6", "40dc19", "69bbc3", "585271", "e50c19", "cc0385", "6c372c", "96e99b", "76e429", "e2b174", "12c2b1", "a90d0c", "3edc83", "c4bd87", "e37325", "363050", "df25a3", "5083ba", "5115c0", "081030", "b0fb76", "be8576", "8f7834", "8135de", "a763c3", "28cc53", "6e64e0", "de08b7", "dfe189", "324083", "c20df3", "ff031b", "3e435e", "41c210", "4fa267", "12bc95", "e5d4ee", "ebd27f", "74837e", "7ad608"], "p2": [{"ref": "c6d4b4", "items": ["5ce3d0", "9cedc8", "c5d58c", "6d6462"]}, {"ref": "583a21", "items": ["d70279", "94e205", "826e52", "82c99d"]}, {"ref": "c26e36", "items": ["c97f2f", "df9399", "310dc3", "cd67bc"]}, {"ref": "30fa9a", "items": ["7abfc8", "14e0a1", "3851e1", "aae99a"]}, {"ref": "01d0c5", "items": ["d69660", "a54df6", "40dc19", "69bbc3"]}, {"ref": "585271", "items": ["e50c19", "cc0385", "6c372c", "96e99b"]}, {"ref": "76e429", "items": ["e2b174", "12c2b1", "a90d0c", "3edc83"]}, {"ref": "c4bd87", "items": ["e37325", "363050", "df25a3", "5083ba"]}, {"ref": "5115c0", "items": ["081030", "b0fb76", "be8576", "8f7834"]}, {"ref": "8135de", "items": ["a763c3", "28cc53", "6e64e0", "de08b7"]}, {"ref": "dfe189", "items": ["324083", "c20df3", "ff031b", "3e435e"]}, {"ref": "41c210", "items": ["4fa267", "12bc95", "e5d4ee", "ebd27f"]}]}, "B": {"p1": ["b7f16d", "8751a0", "df41a5", "759709", "0ff624", "a42e15", "c52367", "da4625", "370003", "cdeffd", "c0c696", "0ddb7f", "25de37", "8b89e4", "11ab02", "d70b0d", "e064bc", "4f7fb3", "78cf13", "462809", "ff8cd2", "482925", "785417", "371889", "a3ab38", "ce1812", "fa17bf", "f6b322", "e51864", "0ace10", "064505", "7d5e84", "ac67dd", "73fb2d", "f35689", "c5997e", "d3532b", "75eb5b", "2a1d25", "6009a2", "804ff7", "017db8", "a27529", "4332da", "6bd307", "1b1da7", "5d3855", "a216c5", "c47002", "064553", "a1d39b", "158a6e", "cf6e23", "44a46c", "f72f74", "2c28e0", "b2a927", "c60496", "20f0ba", "60512a", "74837e", "7ad608"], "p2": [{"ref": "b7f16d", "items": ["8751a0", "df41a5", "759709", "0ff624"]}, {"ref": "a42e15", "items": ["c52367", "da4625", "370003", "cdeffd"]}, {"ref": "c0c696", "items": ["0ddb7f", "25de37", "8b89e4", "11ab02"]}, {"ref": "d70b0d", "items": ["e064bc", "4f7fb3", "78cf13", "462809"]}, {"ref": "ff8cd2", "items": ["482925", "785417", "371889", "a3ab38"]}, {"ref": "ce1812", "items": ["fa17bf", "f6b322", "e51864", "0ace10"]}, {"ref": "064505", "items": ["7d5e84", "ac67dd", "73fb2d", "f35689"]}, {"ref": "c5997e", "items": ["d3532b", "75eb5b", "2a1d25", "6009a2"]}, {"ref": "804ff7", "items": ["017db8", "a27529", "4332da", "6bd307"]}, {"ref": "1b1da7", "items": ["5d3855", "a216c5", "c47002", "064553"]}, {"ref": "a1d39b", "items": ["158a6e", "cf6e23", "44a46c", "f72f74"]}, {"ref": "2c28e0", "items": ["b2a927", "c60496", "20f0ba", "60512a"]}]}}, "demos": [{"id": "aa3c68", "text": "Healthy voice, the German sentence (woman)", "text_zh": "\u5065\u5eb7\u7684\u55d3\u97f3\uff0c\u5fb7\u8bed\u53e5\u5b50\uff08\u5973\u6027\uff09"}, {"id": "9274c1", "text": "Healthy voice, the German sentence (man)", "text_zh": "\u5065\u5eb7\u7684\u55d3\u97f3\uff0c\u5fb7\u8bed\u53e5\u5b50\uff08\u7537\u6027\uff09"}, {"id": "6bc181", "text": "Healthy voice, the German sentence (another man). Healthy speakers differ in pitch and in the way they speak.", "text_zh": "\u5065\u5eb7\u7684\u55d3\u97f3\uff0c\u5fb7\u8bed\u53e5\u5b50\uff08\u53e6\u4e00\u4f4d\u7537\u6027\uff09\u3002\u5065\u5eb7\u4eba\u7684\u97f3\u8c03\u548c\u8bf4\u8bdd\u65b9\u5f0f\u5404\u4e0d\u76f8\u540c\u3002"}, {"id": "74b7c2", "text": "Healthy voice, English sentences", "text_zh": "\u5065\u5eb7\u7684\u55d3\u97f3\uff0c\u82f1\u8bed\u53e5\u5b50"}, {"id": "386564", "text": "An unhealthy voice (hoarse and breathy). The recording itself is natural.", "text_zh": "\u4e0d\u5065\u5eb7\u7684\u55d3\u97f3\uff08\u5636\u54d1\u3001\u6709\u6c14\u606f\u58f0\uff09\u3002\u5f55\u97f3\u672c\u8eab\u662f\u81ea\u7136\u7684\u3002"}, {"id": "962610", "text": "A recording that sounds artificial and distorted (low overall quality).", "text_zh": "\u542c\u8d77\u6765\u4e0d\u81ea\u7136\u3001\u6709\u5931\u771f\u7684\u5f55\u97f3\uff08\u6574\u4f53\u8d28\u91cf\u4f4e\uff09\u3002"}]};
 
+// ---------- texts. The first page is in English; from the next page on the listener's language is used.
 const NUM = ["no", "one", "two", "three", "four", "five", "six"];
-const Q_QUALITY = [[5, "Excellent"], [4, "Good"], [3, "Fair"], [2, "Poor"], [1, "Bad"]];
-const Q_VOICE = [[5, "Healthy voice"], [4, "Slightly hoarse or breathy"], [3, "Moderately hoarse or breathy"],
-                 [2, "Very hoarse or breathy"], [1, "Extremely hoarse or breathy, hardly any voice"]];
-const Q_SAME = [[5, "Definitely yes"], [4, "Probably yes"], [3, "Not sure"], [2, "Probably not"], [1, "Definitely not"]];
+const TEXT = {
+  en: {
+    quality: [[5, "Excellent"], [4, "Good"], [3, "Fair"], [2, "Poor"], [1, "Bad"]],
+    voice: [[5, "Healthy voice"], [4, "Slightly hoarse or breathy"], [3, "Moderately hoarse or breathy"],
+            [2, "Very hoarse or breathy"], [1, "Extremely hoarse or breathy, hardly any voice"]],
+    same: [[5, "Definitely yes"], [4, "Probably yes"], [3, "Not sure"], [2, "Probably not"], [1, "Definitely not"]],
+    back: "Back", next: "Next", notPlayed: "not played yet", played: "✓ played",
+    demo: `<div><h1>Before you start: examples</h1>
+      <p>Listen to each example once. They show the range of what you will hear. Set the volume to a comfortable
+      level now and then leave it unchanged.</p></div>`,
+    demoWhy: "Play every example to the end.",
+    p1intro: n => `<div><h1>Part 1 of 2: quality and voice</h1>
+      <p>You will hear ${n} recordings, one at a time. Play each one to the end, then answer two questions.</p>
+      <h2>Question 1: overall quality</h2>
+      <p>How good does the recording sound overall? This is your general impression, and everything counts:
+      a hoarse or breathy voice lowers it, and so does robotic, distorted, muffled or noisy sound.</p>
+      <h2>Question 2: how healthy the voice sounds</h2>
+      <p>A healthy voice is clear and steady. An unhealthy voice is hoarse, breathy (you hear air escaping), rough,
+      strained, or it breaks and fades.</p>
+      <p>Judge only the speaker's voice here. A recording can sound robotic, muffled or noisy and still have a
+      healthy voice: those things count in question 1, not in question 2.</p>
+      <p>You can play a recording more than once.</p></div>`,
+    p1begin: "Begin part 1",
+    p1count: (k, n) => `Part 1 · recording ${k} of ${n}`,
+    q1: "1. Overall, how good does this recording sound?",
+    q1hint: "Everything counts: the voice and the sound of the recording.",
+    q2: "2. How healthy does the speaker's voice sound?",
+    q2hint: "Only the voice. Robotic, muffled or noisy sound counts in question 1, not here.",
+    p1why: "Play the recording to the end and answer both questions.",
+    p2intro: (n, k) => `<div><h1>Part 2 of 2: same speaker?</h1>
+      <p>There are ${n} pages. On each page you first hear a <b>reference</b> recording of one person, who has a
+      voice problem, and then ${NUM[k]} other recordings.</p>
+      <p><b>Imagine how the reference speaker would sound with a healthy voice.</b> For each of the ${NUM[k]} recordings,
+      say whether it could be that person.</p>
+      <p>The ${NUM[k]} recordings may sound less hoarse than the reference, and they differ in audio quality. That
+      should not count. Listen to <b>who</b> is speaking: how high or low the voice is, its character, and the
+      way of speaking.</p></div>`,
+    p2begin: "Begin part 2",
+    p2count: (k, n) => `Part 2 · page ${k} of ${n}`,
+    ref: "Reference", rec: k => "Recording " + k,
+    q3: "Could this be the reference speaker with a healthy voice?",
+    p2why: k => `Play the reference and all ${NUM[k]} recordings, and answer for each.`,
+    done: `<div><h1>Finished. Thank you!</h1>
+      <p><b>One last step:</b> your answers are in the file <code></code>. Download it and send it to the person
+      who invited you.</p>
+      <div class="nav"><button class="plain" id="back">Back</button><button id="dl">Download my answers</button></div>
+      <p class="hint" style="margin-top:22px">If the download does not work, copy all of the text below into an email instead.
+      If you go back and change an answer, a new file is made when you return here: send the newest one.</p>
+      <textarea readonly id="results"></textarea></div>`,
+    title: "Listening test", go: "Continue", restart: "Start again from the beginning",
+    resumeDone: c => `You (${c}) have already finished this test in this browser. Continue to download your answers again.`,
+    resumeOpen: c => `An unfinished session of ${c} was found in this browser.`,
+    confirmRestart: "Discard the saved answers and start again?",
+  },
+  zh: {
+    quality: [[5, "很好"], [4, "好"], [3, "一般"], [2, "差"], [1, "很差"]],
+    voice: [[5, "嗓音健康"], [4, "轻微嘶哑或有气息声"], [3, "中度嘶哑或有气息声"],
+            [2, "很嘶哑或气息声很重"], [1, "极度嘶哑或气息声极重，几乎发不出声"]],
+    same: [[5, "肯定是"], [4, "可能是"], [3, "不确定"], [2, "可能不是"], [1, "肯定不是"]],
+    back: "返回", next: "下一页", notPlayed: "尚未播放", played: "✓ 已播放",
+    demo: `<div><h1>开始之前：示例</h1>
+      <p>请把每个示例完整听一遍。它们展示了你将听到的录音的大致范围。请现在把音量调到舒适的大小，之后不要再改动。</p></div>`,
+    demoWhy: "请把每个示例完整播放一遍。",
+    p1intro: n => `<div><h1>第 1 部分（共 2 部分）：质量和嗓音</h1>
+      <p>你将听到 ${n} 段录音，每次一段。请把每段录音完整听完，然后回答两个问题。</p>
+      <h2>问题 1：整体质量</h2>
+      <p>这段录音整体听起来有多好？这是你的总体印象，所有因素都算：嗓音嘶哑或有气息声会降低评分，声音机械、失真、发闷或有噪声也会降低评分。</p>
+      <h2>问题 2：嗓音听起来有多健康</h2>
+      <p>健康的嗓音清晰而稳定。不健康的嗓音嘶哑、有气息声（能听到漏气）、粗糙、紧张费力，或者会中断、变弱。</p>
+      <p>这里只评价说话人的嗓音。一段录音即使听起来机械、发闷或有噪声，嗓音也可能是健康的：这些因素算在问题 1 里，不算在问题 2 里。</p>
+      <p>每段录音可以播放多次。</p></div>`,
+    p1begin: "开始第 1 部分",
+    p1count: (k, n) => `第 1 部分 · 第 ${k} 段，共 ${n} 段`,
+    q1: "1. 这段录音整体听起来有多好？",
+    q1hint: "所有因素都算：嗓音和录音的音质。",
+    q2: "2. 说话人的嗓音听起来有多健康？",
+    q2hint: "只评价嗓音。声音机械、发闷或有噪声算在问题 1 里，不算在这里。",
+    p1why: "请把录音完整听完，并回答两个问题。",
+    p2intro: (n, k) => `<div><h1>第 2 部分（共 2 部分）：是同一个说话人吗？</h1>
+      <p>共有 ${n} 页。每一页先听一段<b>参考</b>录音，说话人有嗓音问题；然后再听 ${k} 段其他录音。</p>
+      <p><b>请想象参考说话人嗓音健康时听起来是什么样。</b>对这 ${k} 段录音中的每一段，请判断它是否可能是这个人。</p>
+      <p>这 ${k} 段录音可能没有参考录音那么嘶哑，音质也各不相同。这些不应计入判断。请注意听<b>是谁</b>在说话：音调的高低、嗓音的特点以及说话的方式。</p></div>`,
+    p2begin: "开始第 2 部分",
+    p2count: (k, n) => `第 2 部分 · 第 ${k} 页，共 ${n} 页`,
+    ref: "参考", rec: k => "录音 " + k,
+    q3: "这可能是嗓音健康时的参考说话人吗？",
+    p2why: k => `请播放参考录音和全部 ${k} 段录音，并逐一作答。`,
+    done: `<div><h1>完成了，谢谢！</h1>
+      <p><b>最后一步：</b>你的答案保存在文件 <code></code> 中。请下载这个文件，并发给邀请你的人。</p>
+      <div class="nav"><button class="plain" id="back">返回</button><button id="dl">下载我的答案</button></div>
+      <p class="hint" style="margin-top:22px">如果无法下载，请把下面的全部文字复制到电子邮件里发送。如果你返回修改了答案，回到本页时会生成新的文件：请发送最新的那个。</p>
+      <textarea readonly id="results"></textarea></div>`,
+    title: "听测", go: "继续", restart: "从头重新开始",
+    resumeDone: c => `你（${c}）已经在这个浏览器里完成了测试。点击“继续”可以再次下载答案。`,
+    resumeOpen: c => `在这个浏览器里发现了 ${c} 尚未完成的测试。`,
+    confirmRestart: "要放弃已保存的答案并重新开始吗？",
+  },
+};
 
 const KEY = "listening_formal_" + CFG.build;
 const PARAMS = new URLSearchParams(location.search);
 const AUTO = PARAMS.get("autotest") === "1";
 const app = document.getElementById("app");
-let S = null;                     // {listener, group, steps, ans, i, started, finished}
+let S = null;                     // {listener: {code, lang}, group, steps, ans, i, started, finished}
+const lang = s => s && s.listener && s.listener.lang === "zh" ? "zh" : "en";
+const L = () => TEXT[lang(S)];
 
 function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+// The participant code is made here, once per browser, so a listener who starts again keeps the same code.
+// Letters and digits that are easily confused (0 O, 1 I L) are left out.
+function myCode() {
+  if (AUTO) return "autotest";
+  let c = null;
+  try { c = localStorage.getItem("listening_formal_code"); } catch (e) {}
+  if (!c) {
+    c = "P" + Array.from({ length: 6 }, () => pick([..."ABCDEFGHJKMNPQRSTUVWXYZ23456789"])).join("");
+    try { localStorage.setItem("listening_formal_code", c); } catch (e) {}
+  }
+  return c;
+}
+
 // One clip. It counts as heard once it has played to the end.
 function player(id, label, changed, plays0) {
-  const d = el(`<div class="pl"><span class="lab"></span><audio controls preload="auto" controlslist="nodownload noplaybackrate" src="audio/${id}.wav"></audio><span class="tick">not played yet</span></div>`);
+  const d = el(`<div class="pl"><span class="lab"></span><audio controls preload="auto" controlslist="nodownload noplaybackrate" src="audio/${id}.wav"></audio><span class="tick"></span></div>`);
   const lab = d.querySelector(".lab"), a = d.querySelector("audio");
   if (label) lab.textContent = label; else lab.remove();
-  const heard = () => { d.classList.add("heard"); d.querySelector(".tick").textContent = "✓ played"; };
+  d.querySelector(".tick").textContent = L().notPlayed;
+  const heard = () => { d.classList.add("heard"); d.querySelector(".tick").textContent = L().played; };
   d.plays = plays0 || 0;            // plays of an earlier visit of the page count
   if (d.plays) heard();
   a.addEventListener("play", () => document.querySelectorAll("audio").forEach(o => { if (o !== a) o.pause(); }));
@@ -97,8 +209,9 @@ function scale(name, options, row, changed, v0) {
 // Page with a Next button that stays disabled until ready() is true, and a Back button if onBack is given.
 function screen(nodes, ready, why, onNext, nextText, onBack) {
   app.replaceChildren(...nodes);
-  const nav = el(`<div class="nav"><button class="plain">Back</button><button>${nextText || "Next"}</button><span class="why"></span></div>`);
+  const nav = el(`<div class="nav"><button class="plain"></button><button></button><span class="why"></span></div>`);
   const [back, b] = nav.querySelectorAll("button"), w = nav.querySelector(".why");
+  back.textContent = L().back; b.textContent = nextText || L().next;
   const t0 = Date.now();
   const update = () => { const ok = ready(); b.disabled = !ok; w.textContent = ok ? "" : why; };
   b.addEventListener("click", () => onNext(Date.now() - t0));
@@ -123,14 +236,16 @@ function progress() {
   document.getElementById("fill").style.width = S && S.steps ? (100 * S.i / (S.steps.length - 1)) + "%" : "0";
 }
 
-// ---------- start
+// ---------- start (always in English; the language chosen here applies from the next page on)
 function intro() {
   const groups = Object.keys(CFG.groups);
   const g = PARAMS.get("g") && groups.includes(PARAMS.get("g").toUpperCase()) ? PARAMS.get("g").toUpperCase() : (groups.length === 1 ? groups[0] : "");
+  const code = S ? S.listener.code : myCode();
+  document.documentElement.lang = "en";
   const page = el(`<div>
     <h1>Listening test</h1>
     <p>Thank you for taking part. You will listen to short speech recordings and answer simple questions about how
-    they sound. It takes about 15 minutes. There are no right or wrong answers; we want your own impression.</p>
+    they sound. It takes about 20 minutes. There are no right or wrong answers; we want your own impression.</p>
     <p>Many of the recordings are of people with voice problems, and some have been processed by a computer.
     Some are in German. You do not need to understand German: it is always the same sentence,
     <i>“Guten Morgen, wie geht es Ihnen?”</i> (“Good morning, how are you?”), and you will hear
@@ -138,7 +253,9 @@ function intro() {
     <p><b>Please use headphones in a quiet room</b>, and do the test in one sitting. If the page is closed by
     accident, open it again in the same browser and you can continue where you stopped.</p>
     <div class="card">
-      <label class="field"><span>Your participant code or initials</span><input type="text" id="code" autocomplete="off"></label>
+      <div class="field"><span>Your participant code (given automatically)</span><code id="code" style="font-size:18px"></code></div>
+      <label class="field"><span>Preferred language / 首选语言</span><select id="lang"><option value="">choose / 请选择</option><option value="en">English</option><option value="zh">中文</option></select></label>
+      <p class="hint">选择“中文”后，从下一页开始所有说明都是中文。</p>
       <label class="field" id="gf"><span>Group (given in your invitation)</span><select id="group"><option value="">choose</option>${groups.map(x => `<option>${x}</option>`).join("")}</select></label>
       <label><input type="checkbox" id="hp"> I am wearing headphones and I am in a quiet place.</label>
     </div>
@@ -147,13 +264,15 @@ function intro() {
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. They have been shortened, set to the same
     loudness and in part processed. Please do not pass them on.</p></div>`);
   const f = id => page.querySelector("#" + id);
+  f("code").textContent = code;
   if (g) { f("group").value = g; f("gf").style.display = "none"; }
-  if (S) { f("code").value = S.listener.code; f("group").value = S.group; f("hp").checked = true; }   // came back from the first page
-  if (AUTO) { f("code").value = "autotest"; f("hp").checked = true; if (!g) f("group").selectedIndex = 1; }
-  const ready = () => f("code").value.trim() && f("group").value && f("hp").checked;
+  if (["en", "zh"].includes(PARAMS.get("lang"))) f("lang").value = PARAMS.get("lang");
+  if (S) { f("lang").value = lang(S); f("group").value = S.group; f("hp").checked = true; }   // came back from the first page
+  if (AUTO) { f("hp").checked = true; if (!f("lang").value) f("lang").value = "en"; if (!g) f("group").selectedIndex = 1; }
+  const ready = () => f("lang").value && f("group").value && f("hp").checked;
   const update = screen([page], ready, "Please fill in every field.", () => {
-    const code = f("code").value.trim(), grp = f("group").value;
-    if (S && S.group === grp) { S.listener.code = code; S.i = 0; save(); return render(); }
+    const grp = f("group").value, listener = { code, lang: f("lang").value };
+    if (S && S.group === grp) { S.listener = listener; S.i = 0; save(); return render(); }
     if (S && S.ans.length > 2 && !confirm("Changing the group discards the answers you have given so far. Change it?")) return;
     const c = CFG.groups[grp];
     const steps = [{ t: "demo" }, { t: "p1intro" }];
@@ -161,7 +280,7 @@ function intro() {
     steps.push({ t: "p2intro" });
     shuffle(c.p2).forEach(p => steps.push({ t: "p2", ref: p.ref, items: shuffle(p.items) }));
     steps.push({ t: "done" });
-    S = { listener: { code }, group: grp, steps, ans: [], i: 0, started: new Date().toISOString(), finished: null };
+    S = { listener, group: grp, steps, ans: [], i: 0, started: new Date().toISOString(), finished: null };
     save(); render();
   }, "Start");
   page.addEventListener("input", update);
@@ -176,78 +295,55 @@ function move(d, answer) {
   save(); render();
 }
 
-function nOf(t) { const all = S.steps.filter(s => s.t === t).length, k = S.steps.slice(0, S.i + 1).filter(s => s.t === t).length; return `${k} of ${all}`; }
+function nOf(t) { return [S.steps.slice(0, S.i + 1).filter(s => s.t === t).length, S.steps.filter(s => s.t === t).length]; }
 
 // ---------- the steps
 const STEP = {
   demo(s, prev) {
     const players = [];
-    const head = el(`<div><h1>Before you start: examples</h1>
-      <p>Listen to each example once. They show the range of what you will hear. Set the volume to a comfortable
-      level now and then leave it unchanged.</p></div>`);
-    const cards = CFG.demos.map((d, k) => { const c = el(`<div class="card"><p style="margin-top:0"></p></div>`); c.querySelector("p").textContent = d.text; const p = player(d.id, "", () => update(), prev && prev.plays[k]); players.push(p); c.appendChild(p); return c; });
-    const update = step([head, ...cards], () => players.every(p => p.plays > 0), "Play every example to the end.",
+    const cards = CFG.demos.map((d, k) => {
+      const c = el(`<div class="card"><p style="margin-top:0"></p></div>`);
+      c.querySelector("p").textContent = lang(S) === "zh" && d.text_zh || d.text;
+      const p = player(d.id, "", () => update(), prev && prev.plays[k]);
+      players.push(p); c.appendChild(p); return c;
+    });
+    const update = step([el(L().demo), ...cards], () => players.every(p => p.plays > 0), L().demoWhy,
       () => ({ plays: players.map(p => p.plays) }));
   },
   p1intro() {
-    const n = S.steps.filter(s => s.t === "p1").length;
-    step([el(`<div><h1>Part 1 of 2: quality and voice</h1>
-      <p>You will hear ${n} recordings, one at a time. Play each one to the end, then answer two questions.</p>
-      <h2>Question 1: overall quality</h2>
-      <p>How good does the recording sound overall? This is your general impression, and everything counts:
-      a hoarse or breathy voice lowers it, and so does robotic, distorted, muffled or noisy sound.</p>
-      <h2>Question 2: how healthy the voice sounds</h2>
-      <p>A healthy voice is clear and steady. An unhealthy voice is hoarse, breathy (you hear air escaping), rough,
-      strained, or it breaks and fades.</p>
-      <p>Judge only the speaker's voice here. A recording can sound robotic, muffled or noisy and still have a
-      healthy voice: those things count in question 1, not in question 2.</p>
-      <p>You can play a recording more than once.</p></div>`)], () => true, "", () => null, "Begin part 1");
+    step([el(L().p1intro(nOf("p1")[1]))], () => true, "", () => null, L().p1begin);
   },
   p1(s, prev) {
     const card = el(`<div class="card"></div>`);
     const p = player(s.id, "", () => update(), prev && prev.plays);
-    const q1 = scale("q1", Q_QUALITY, false, () => update(), prev && prev.quality), q2 = scale("q2", Q_VOICE, false, () => update(), prev && prev.voice);
-    card.append(p, el(`<div class="q">1. Overall, how good does this recording sound?</div>`),
-                el(`<p class="hint">Everything counts: the voice and the sound of the recording.</p>`), q1,
-                el(`<div class="q">2. How healthy does the speaker's voice sound?</div>`),
-                el(`<p class="hint">Only the voice. Robotic, muffled or noisy sound counts in question 1, not here.</p>`), q2);
-    const update = step([el(`<div class="count">Part 1 · recording ${nOf("p1")}</div>`), card],
-      () => p.plays > 0 && q1.value && q2.value, "Play the recording to the end and answer both questions.",
+    const q1 = scale("q1", L().quality, false, () => update(), prev && prev.quality), q2 = scale("q2", L().voice, false, () => update(), prev && prev.voice);
+    const line = (cls, text) => { const x = el(cls === "q" ? `<div class="q"></div>` : `<p class="hint"></p>`); x.textContent = text; return x; };
+    card.append(p, line("q", L().q1), line("hint", L().q1hint), q1, line("q", L().q2), line("hint", L().q2hint), q2);
+    const count = el(`<div class="count"></div>`); count.textContent = L().p1count(...nOf("p1"));
+    const update = step([count, card], () => p.plays > 0 && q1.value && q2.value, L().p1why,
       ms => ({ quality: q1.value, voice: q2.value, plays: p.plays, ...tally(prev, ms) }));
   },
   p2intro() {
-    const n = S.steps.filter(s => s.t === "p2").length, k = NUM[S.steps.find(s => s.t === "p2").items.length];
-    step([el(`<div><h1>Part 2 of 2: same speaker?</h1>
-      <p>There are ${n} pages. On each page you first hear a <b>reference</b> recording of one person, who has a
-      voice problem, and then ${k} other recordings.</p>
-      <p><b>Imagine how the reference speaker would sound with a healthy voice.</b> For each of the ${k} recordings,
-      say whether it could be that person.</p>
-      <p>The ${k} recordings may sound less hoarse than the reference, and they differ in audio quality. That
-      should not count. Listen to <b>who</b> is speaking: how high or low the voice is, its character, and the
-      way of speaking.</p></div>`)], () => true, "", () => null, "Begin part 2");
+    step([el(L().p2intro(nOf("p2")[1], S.steps.find(s => s.t === "p2").items.length))], () => true, "", () => null, L().p2begin);
   },
   p2(s, prev) {
-    const ref = player(s.ref, "Reference", () => update(), prev && prev.ref_plays);
+    const ref = player(s.ref, L().ref, () => update(), prev && prev.ref_plays);
     const refCard = el(`<div class="card"></div>`); refCard.appendChild(ref);
     const rows = s.items.map((id, k) => {
-      const c = el(`<div class="card"></div>`), p = player(id, "Recording " + (k + 1), () => update(), prev && prev.plays[k]);
-      const q = scale("s" + k, Q_SAME, false, () => update(), prev && prev.same[k]);
-      c.append(p, el(`<div class="q">Could this be the reference speaker with a healthy voice?</div>`), q);
+      const c = el(`<div class="card"></div>`), p = player(id, L().rec(k + 1), () => update(), prev && prev.plays[k]);
+      const q = scale("s" + k, L().same, false, () => update(), prev && prev.same[k]);
+      const text = el(`<div class="q"></div>`); text.textContent = L().q3;
+      c.append(p, text, q);
       return { c, p, q, id };
     });
-    const update = step([el(`<div class="count">Part 2 · page ${nOf("p2")}</div>`), refCard, ...rows.map(r => r.c)],
-      () => ref.plays > 0 && rows.every(r => r.p.plays > 0 && r.q.value), `Play the reference and all ${NUM[s.items.length]} recordings, and answer for each.`,
+    const count = el(`<div class="count"></div>`); count.textContent = L().p2count(...nOf("p2"));
+    const update = step([count, refCard, ...rows.map(r => r.c)],
+      () => ref.plays > 0 && rows.every(r => r.p.plays > 0 && r.q.value), L().p2why(s.items.length),
       ms => ({ same: rows.map(r => r.q.value), plays: rows.map(r => r.p.plays), ref_plays: ref.plays, ...tally(prev, ms) }));
   },
   done() {
     const R = results(), text = JSON.stringify(R, null, 1), name = `listening_${S.listener.code.replace(/[^A-Za-z0-9_-]/g, "_")}_${S.group}.json`;
-    const page = el(`<div><h1>Finished. Thank you!</h1>
-      <p><b>One last step:</b> your answers are in the file <code></code>. Download it and send it to the person
-      who invited you.</p>
-      <div class="nav"><button class="plain" id="back">Back</button><button id="dl">Download my answers</button></div>
-      <p class="hint" style="margin-top:22px">If the download does not work, copy all of the text below into an email instead.
-      If you go back and change an answer, a new file is made when you return here: send the newest one.</p>
-      <textarea readonly id="results"></textarea></div>`);
+    const page = el(L().done);
     page.querySelector("code").textContent = name;
     page.querySelector("#results").textContent = text;
     const dl = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
@@ -267,21 +363,23 @@ function results() {
     if (s.t === "p1") trials.push({ part: 1, order: i, clip: s.id, quality: a.quality, voice: a.voice, plays: a.plays, ms: a.ms, visits: a.visits });
     if (s.t === "p2") s.items.forEach((id, k) => trials.push({ part: 2, order: i, position: k + 1, reference: s.ref, clip: id, same_speaker: a.same[k], plays: a.plays[k], ms_page: a.ms, visits_page: a.visits }));
   });
-  return { build: CFG.build, listener: S.listener, group: S.group, started: S.started, finished: S.finished, autotest: AUTO, user_agent: navigator.userAgent, trials };
+  return { build: CFG.build, listener: { code: S.listener.code, lang: lang(S) }, group: S.group, started: S.started, finished: S.finished, autotest: AUTO, user_agent: navigator.userAgent, trials };
 }
 
-function render() { progress(); const s = S.steps[S.i]; STEP[s.t](s, S.ans[S.i] || null); }
+function render() { progress(); document.documentElement.lang = lang(S); const s = S.steps[S.i]; STEP[s.t](s, S.ans[S.i] || null); }
 
 // ---------- load: continue an unfinished session if there is one
 (function () {
   let old = null;
   try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (AUTO || !old || !old.steps) return intro();
-  const page = el(`<div><h1>Listening test</h1><p></p><div class="nav"><button id="go">Continue</button><button class="plain" id="new">Start again from the beginning</button></div></div>`);
-  page.querySelector("p").textContent = old.finished ? `You (${old.listener.code}) have already finished this test in this browser. Continue to download your answers again.`
-                                                     : `An unfinished session of ${old.listener.code} was found in this browser.`;
+  const T = TEXT[lang(old)];
+  const page = el(`<div><h1></h1><p></p><div class="nav"><button id="go"></button><button class="plain" id="new"></button></div></div>`);
+  page.querySelector("h1").textContent = T.title;
+  page.querySelector("p").textContent = old.finished ? T.resumeDone(old.listener.code) : T.resumeOpen(old.listener.code);
+  page.querySelector("#go").textContent = T.go; page.querySelector("#new").textContent = T.restart;
   page.querySelector("#go").addEventListener("click", () => { S = old; render(); });
-  page.querySelector("#new").addEventListener("click", () => { if (confirm("Discard the saved answers and start again?")) { localStorage.removeItem(KEY); intro(); } });
+  page.querySelector("#new").addEventListener("click", () => { if (confirm(T.confirmRestart)) { localStorage.removeItem(KEY); intro(); } });
   app.replaceChildren(page);
 })();
 </script>
