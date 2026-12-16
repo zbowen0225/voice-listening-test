@@ -67,44 +67,57 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
 // One clip. It counts as heard once it has played to the end.
-function player(id, label, changed) {
+function player(id, label, changed, plays0) {
   const d = el(`<div class="pl"><span class="lab"></span><audio controls preload="auto" controlslist="nodownload noplaybackrate" src="audio/${id}.wav"></audio><span class="tick">not played yet</span></div>`);
   const lab = d.querySelector(".lab"), a = d.querySelector("audio");
   if (label) lab.textContent = label; else lab.remove();
-  d.plays = 0;
+  const heard = () => { d.classList.add("heard"); d.querySelector(".tick").textContent = "✓ played"; };
+  d.plays = plays0 || 0;            // plays of an earlier visit of the page count
+  if (d.plays) heard();
   a.addEventListener("play", () => document.querySelectorAll("audio").forEach(o => { if (o !== a) o.pause(); }));
-  a.addEventListener("ended", () => { d.plays++; d.classList.add("heard"); d.querySelector(".tick").textContent = "✓ played"; changed(); });
-  if (AUTO) { d.plays = 1; d.classList.add("heard"); }
+  a.addEventListener("ended", () => { d.plays++; heard(); changed(); });
+  if (AUTO && !d.plays) { d.plays = 1; d.classList.add("heard"); }
   return d;
 }
 
-function scale(name, options, row, changed) {
+function scale(name, options, row, changed, v0) {
   const d = el(`<div class="scale${row ? " row" : ""}"></div>`);
-  d.value = null;
+  d.value = v0 == null ? null : v0;
   for (const [v, text] of options) {
     const l = el(`<label><input type="radio" name="${name}" value="${v}"><span></span></label>`);
     l.querySelector("span").textContent = row ? String(v) : `${v}  –  ${text}`;
+    l.querySelector("input").checked = v === d.value;
     l.querySelector("input").addEventListener("change", () => { d.value = v; changed(); });
     d.appendChild(l);
   }
-  if (AUTO) { d.value = pick(options)[0]; }
+  if (AUTO && d.value == null) { d.value = pick(options)[0]; }
   return d;
 }
 
-// Page with a Next button that stays disabled until ready() is true.
-function screen(nodes, ready, why, onNext, nextText) {
+// Page with a Next button that stays disabled until ready() is true, and a Back button if onBack is given.
+function screen(nodes, ready, why, onNext, nextText, onBack) {
   app.replaceChildren(...nodes);
-  const nav = el(`<div class="nav"><button>${nextText || "Next"}</button><span class="why"></span></div>`);
-  const b = nav.querySelector("button"), w = nav.querySelector(".why");
+  const nav = el(`<div class="nav"><button class="plain">Back</button><button>${nextText || "Next"}</button><span class="why"></span></div>`);
+  const [back, b] = nav.querySelectorAll("button"), w = nav.querySelector(".why");
   const t0 = Date.now();
   const update = () => { const ok = ready(); b.disabled = !ok; w.textContent = ok ? "" : why; };
   b.addEventListener("click", () => onNext(Date.now() - t0));
+  if (onBack) back.addEventListener("click", () => onBack(Date.now() - t0)); else back.remove();
   app.appendChild(nav);
   update();
   window.scrollTo(0, 0);
   if (AUTO && ready()) setTimeout(() => b.click(), 0);
   return update;
 }
+
+// A page of the test; collect(ms) returns its answer. Back keeps the answer of a complete page and drops an
+// incomplete one, so that an answer given on an earlier visit stays.
+function step(nodes, ready, why, collect, nextText) {
+  return screen(nodes, ready, why, ms => move(1, collect(ms)), nextText, ms => move(-1, ready() ? collect(ms) : undefined));
+}
+
+// Time on a page and the number of visits add up when the listener comes back to it.
+function tally(prev, ms) { return { ms: ms + (prev && prev.ms || 0), visits: (prev && prev.visits || 0) + 1 }; }
 
 function progress() {
   document.getElementById("fill").style.width = S && S.steps ? (100 * S.i / (S.steps.length - 1)) + "%" : "0";
@@ -135,10 +148,14 @@ function intro() {
     loudness and in part processed. Please do not pass them on.</p></div>`);
   const f = id => page.querySelector("#" + id);
   if (g) { f("group").value = g; f("gf").style.display = "none"; }
+  if (S) { f("code").value = S.listener.code; f("group").value = S.group; f("hp").checked = true; }   // came back from the first page
   if (AUTO) { f("code").value = "autotest"; f("hp").checked = true; if (!g) f("group").selectedIndex = 1; }
   const ready = () => f("code").value.trim() && f("group").value && f("hp").checked;
   const update = screen([page], ready, "Please fill in every field.", () => {
-    const c = CFG.groups[f("group").value];
+    const code = f("code").value.trim(), grp = f("group").value;
+    if (S && S.group === grp) { S.listener.code = code; S.i = 0; save(); return render(); }
+    if (S && S.ans.length > 2 && !confirm("Changing the group discards the answers you have given so far. Change it?")) return;
+    const c = CFG.groups[grp];
     const steps = [{ t: "demo" }, { t: "p1intro" }];
     shuffle(c.p1).forEach(id => steps.push({ t: "p1", id }));
     steps.push({ t: "p2intro" });
@@ -146,17 +163,18 @@ function intro() {
     steps.push({ t: "p3intro" });
     shuffle(c.p3).forEach(p => steps.push({ t: "p3", pair: shuffle(p) }));
     steps.push({ t: "done" });
-    S = { listener: { code: f("code").value.trim() },
-          group: f("group").value, steps, ans: [], i: 0, started: new Date().toISOString(), finished: null };
+    S = { listener: { code }, group: grp, steps, ans: [], i: 0, started: new Date().toISOString(), finished: null };
     save(); render();
   }, "Start");
   page.addEventListener("input", update);
 }
 
-function next(answer) {
-  S.ans[S.i] = answer || null;
-  S.i++;
-  if (S.steps[S.i].t === "done" && !S.finished) S.finished = new Date().toISOString();
+// Go one page forward or back. answer undefined leaves the stored answer of the page as it is.
+function move(d, answer) {
+  if (answer !== undefined) S.ans[S.i] = answer;
+  if (S.i + d < 0) { save(); return intro(); }
+  S.i += d;
+  S.finished = S.steps[S.i].t === "done" ? new Date().toISOString() : null;
   save(); render();
 }
 
@@ -164,17 +182,18 @@ function nOf(t) { const all = S.steps.filter(s => s.t === t).length, k = S.steps
 
 // ---------- the steps
 const STEP = {
-  demo() {
+  demo(s, prev) {
     const players = [];
     const head = el(`<div><h1>Before you start: examples</h1>
       <p>Listen to each example once. They show the range of what you will hear. Set the volume to a comfortable
       level now and then leave it unchanged.</p></div>`);
-    const cards = CFG.demos.map(d => { const c = el(`<div class="card"><p style="margin-top:0"></p></div>`); c.querySelector("p").textContent = d.text; const p = player(d.id, "", () => update()); players.push(p); c.appendChild(p); return c; });
-    const update = screen([head, ...cards], () => players.every(p => p.plays > 0), "Play every example to the end.", () => next());
+    const cards = CFG.demos.map((d, k) => { const c = el(`<div class="card"><p style="margin-top:0"></p></div>`); c.querySelector("p").textContent = d.text; const p = player(d.id, "", () => update(), prev && prev.plays[k]); players.push(p); c.appendChild(p); return c; });
+    const update = step([head, ...cards], () => players.every(p => p.plays > 0), "Play every example to the end.",
+      () => ({ plays: players.map(p => p.plays) }));
   },
   p1intro() {
     const n = S.steps.filter(s => s.t === "p1").length;
-    screen([el(`<div><h1>Part 1 of 3: quality and voice</h1>
+    step([el(`<div><h1>Part 1 of 3: quality and voice</h1>
       <p>You will hear ${n} recordings, one at a time. Play each one to the end, then answer two questions.</p>
       <h2>Question 1: overall quality</h2>
       <p>How good does the recording sound overall? Take everything you hear into account.</p>
@@ -183,70 +202,72 @@ const STEP = {
       strained, or it breaks and fades.</p>
       <p>Judge only the speaker's voice here. If a recording sounds robotic, muffled or noisy, that belongs in
       question 1 and should not lower the answer to question 2.</p>
-      <p>You can play a recording more than once.</p></div>`)], () => true, "", () => next(), "Begin part 1");
+      <p>You can play a recording more than once.</p></div>`)], () => true, "", () => null, "Begin part 1");
   },
-  p1(s) {
+  p1(s, prev) {
     const card = el(`<div class="card"></div>`);
-    const p = player(s.id, "", () => update());
-    const q1 = scale("q1", Q_QUALITY, false, () => update()), q2 = scale("q2", Q_VOICE, false, () => update());
+    const p = player(s.id, "", () => update(), prev && prev.plays);
+    const q1 = scale("q1", Q_QUALITY, false, () => update(), prev && prev.quality), q2 = scale("q2", Q_VOICE, false, () => update(), prev && prev.voice);
     card.append(p, el(`<div class="q">1. Overall, how good does this recording sound?</div>`), q1,
                 el(`<div class="q">2. How healthy does the speaker's voice sound?</div>`),
                 el(`<p class="hint">Only the voice. Robotic, muffled or noisy sound belongs in question 1.</p>`), q2);
-    const update = screen([el(`<div class="count">Part 1 · recording ${nOf("p1")}</div>`), card],
+    const update = step([el(`<div class="count">Part 1 · recording ${nOf("p1")}</div>`), card],
       () => p.plays > 0 && q1.value && q2.value, "Play the recording to the end and answer both questions.",
-      ms => next({ quality: q1.value, voice: q2.value, plays: p.plays, ms }));
+      ms => ({ quality: q1.value, voice: q2.value, plays: p.plays, ...tally(prev, ms) }));
   },
   p2intro() {
     const n = S.steps.filter(s => s.t === "p2").length;
-    screen([el(`<div><h1>Part 2 of 3: same speaker?</h1>
+    step([el(`<div><h1>Part 2 of 3: same speaker?</h1>
       <p>There are ${n} pages. On each page you first hear a <b>reference</b> recording of one person, and then
       five other recordings. For each of the five, say whether it sounds like the same person as the reference.</p>
       <p>The reference speaker has a voice problem, and the other recordings may sound less hoarse or of different
       audio quality. Please ignore that. Listen to <b>who</b> is speaking: how high or low the voice is, its
-      character, and the way of speaking.</p></div>`)], () => true, "", () => next(), "Begin part 2");
+      character, and the way of speaking.</p></div>`)], () => true, "", () => null, "Begin part 2");
   },
-  p2(s) {
-    const ref = player(s.ref, "Reference", () => update());
+  p2(s, prev) {
+    const ref = player(s.ref, "Reference", () => update(), prev && prev.ref_plays);
     const refCard = el(`<div class="card"></div>`); refCard.appendChild(ref);
     const rows = s.items.map((id, k) => {
-      const c = el(`<div class="card"></div>`), p = player(id, "Recording " + (k + 1), () => update());
-      const q = scale("s" + k, Q_SAME, false, () => update());
+      const c = el(`<div class="card"></div>`), p = player(id, "Recording " + (k + 1), () => update(), prev && prev.plays[k]);
+      const q = scale("s" + k, Q_SAME, false, () => update(), prev && prev.same[k]);
       c.append(p, el(`<div class="q">Is this the same person as the reference?</div>`), q);
       return { c, p, q, id };
     });
-    const update = screen([el(`<div class="count">Part 2 · page ${nOf("p2")}</div>`), refCard, ...rows.map(r => r.c)],
+    const update = step([el(`<div class="count">Part 2 · page ${nOf("p2")}</div>`), refCard, ...rows.map(r => r.c)],
       () => ref.plays > 0 && rows.every(r => r.p.plays > 0 && r.q.value), "Play the reference and all five recordings, and answer for each.",
-      ms => next({ same: rows.map(r => r.q.value), plays: rows.map(r => r.p.plays), ref_plays: ref.plays, ms }));
+      ms => ({ same: rows.map(r => r.q.value), plays: rows.map(r => r.p.plays), ref_plays: ref.plays, ...tally(prev, ms) }));
   },
   p3intro() {
     const n = S.steps.filter(s => s.t === "p3").length;
-    screen([el(`<div><h1>Part 3 of 3: which is more fluent?</h1>
+    step([el(`<div><h1>Part 3 of 3: which is more fluent?</h1>
       <p>There are ${n} pairs. The two recordings of a pair, A and B, are the same sentence from the same speaker.
       Say which one sounds more fluent: spoken at a more natural, comfortable pace, without dragging or rushing.</p>
-      <p>If you hear no difference, choose “No difference”.</p></div>`)], () => true, "", () => next(), "Begin part 3");
+      <p>If you hear no difference, choose “No difference”.</p></div>`)], () => true, "", () => null, "Begin part 3");
   },
-  p3(s) {
+  p3(s, prev) {
     const card = el(`<div class="card"></div>`);
-    const a = player(s.pair[0], "A", () => update()), b = player(s.pair[1], "B", () => update());
-    const q = scale("pref", [["A", ""], ["B", ""], ["same", ""]], false, () => update());
+    const a = player(s.pair[0], "A", () => update(), prev && prev.plays[0]), b = player(s.pair[1], "B", () => update(), prev && prev.plays[1]);
+    const q = scale("pref", [["A", ""], ["B", ""], ["same", ""]], false, () => update(), prev && prev.choice);
     q.querySelectorAll("span").forEach((x, k) => x.textContent = ["A is more fluent", "B is more fluent", "No difference"][k]);
     card.append(a, el(`<div style="height:10px"></div>`), b, el(`<div class="q">Which one sounds more fluent?</div>`), q);
-    const update = screen([el(`<div class="count">Part 3 · pair ${nOf("p3")}</div>`), card],
+    const update = step([el(`<div class="count">Part 3 · pair ${nOf("p3")}</div>`), card],
       () => a.plays > 0 && b.plays > 0 && q.value, "Play both recordings to the end and choose one answer.",
-      ms => next({ choice: q.value, plays: [a.plays, b.plays], ms }));
+      ms => ({ choice: q.value, plays: [a.plays, b.plays], ...tally(prev, ms) }));
   },
   done() {
     const R = results(), text = JSON.stringify(R, null, 1), name = `listening_${S.listener.code.replace(/[^A-Za-z0-9_-]/g, "_")}_${S.group}.json`;
     const page = el(`<div><h1>Finished. Thank you!</h1>
       <p><b>One last step:</b> your answers are in the file <code></code>. Download it and send it to the person
       who invited you.</p>
-      <div class="nav"><button id="dl">Download my answers</button></div>
-      <p class="hint" style="margin-top:22px">If the download does not work, copy all of the text below into an email instead.</p>
+      <div class="nav"><button class="plain" id="back">Back</button><button id="dl">Download my answers</button></div>
+      <p class="hint" style="margin-top:22px">If the download does not work, copy all of the text below into an email instead.
+      If you go back and change an answer, a new file is made when you return here: send the newest one.</p>
       <textarea readonly id="results"></textarea></div>`);
     page.querySelector("code").textContent = name;
     page.querySelector("#results").textContent = text;
     const dl = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
     page.querySelector("#dl").addEventListener("click", dl);
+    page.querySelector("#back").addEventListener("click", () => move(-1));
     app.replaceChildren(page);
     window.scrollTo(0, 0);
     if (AUTO) document.title = "autotest done"; else dl();
@@ -258,14 +279,14 @@ function results() {
   const trials = [];
   S.steps.forEach((s, i) => {
     const a = S.ans[i];
-    if (s.t === "p1") trials.push({ part: 1, order: i, clip: s.id, quality: a.quality, voice: a.voice, plays: a.plays, ms: a.ms });
-    if (s.t === "p2") s.items.forEach((id, k) => trials.push({ part: 2, order: i, position: k + 1, reference: s.ref, clip: id, same_speaker: a.same[k], plays: a.plays[k], ms_page: a.ms }));
-    if (s.t === "p3") trials.push({ part: 3, order: i, A: s.pair[0], B: s.pair[1], choice: a.choice, preferred: a.choice === "same" ? "same" : s.pair[a.choice === "A" ? 0 : 1], plays: a.plays, ms: a.ms });
+    if (s.t === "p1") trials.push({ part: 1, order: i, clip: s.id, quality: a.quality, voice: a.voice, plays: a.plays, ms: a.ms, visits: a.visits });
+    if (s.t === "p2") s.items.forEach((id, k) => trials.push({ part: 2, order: i, position: k + 1, reference: s.ref, clip: id, same_speaker: a.same[k], plays: a.plays[k], ms_page: a.ms, visits_page: a.visits }));
+    if (s.t === "p3") trials.push({ part: 3, order: i, A: s.pair[0], B: s.pair[1], choice: a.choice, preferred: a.choice === "same" ? "same" : s.pair[a.choice === "A" ? 0 : 1], plays: a.plays, ms: a.ms, visits: a.visits });
   });
   return { build: CFG.build, listener: S.listener, group: S.group, started: S.started, finished: S.finished, autotest: AUTO, user_agent: navigator.userAgent, trials };
 }
 
-function render() { progress(); const s = S.steps[S.i]; STEP[s.t](s); }
+function render() { progress(); const s = S.steps[S.i]; STEP[s.t](s, S.ans[S.i] || null); }
 
 // ---------- load: continue an unfinished session if there is one
 (function () {
