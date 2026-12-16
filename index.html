@@ -7,7 +7,8 @@
 <title>Listening test</title>
 <!-- Template of the formal listening test; src/make_listening_formal.py fills in CFG and writes listening_formal/page/index.html.
      Static page: answers are kept in the browser (localStorage) and downloaded as a JSON file at the end.
-     index.html?g=A selects the listener group and &lang=zh preselects Chinese (the first page is always English);
+     the listener group is drawn at random in the browser (index.html?g=A sets it instead) and &lang=zh preselects
+     Chinese (the first page is always English);
      index.html?autotest=1 answers at random without audio (for checking the flow). -->
 <style>
   :root { --ink: #1c1f23; --soft: #5b6470; --line: #d5d9de; --bg: #f6f7f8; --accent: #1f5fae; --ok: #1d7a46; }
@@ -155,7 +156,7 @@ const KEY = "listening_formal_" + CFG.build;
 const PARAMS = new URLSearchParams(location.search);
 const AUTO = PARAMS.get("autotest") === "1";
 const app = document.getElementById("app");
-let S = null;                     // {listener: {code, lang}, group, steps, ans, i, started, finished}
+let S = null;                     // {listener: {code, lang}, group, assigned, steps, ans, i, started, finished}
 const lang = s => s && s.listener && s.listener.lang === "zh" ? "zh" : "en";
 const L = () => TEXT[lang(S)];
 
@@ -175,6 +176,20 @@ function myCode() {
     try { localStorage.setItem("listening_formal_code", c); } catch (e) {}
   }
   return c;
+}
+
+// The listener group is drawn at random, once per browser, so a listener who starts again stays in the same group.
+// ?g=A in the link sets the group instead (to fill the smaller group at the end of recruitment); it is not stored.
+function myGroup() {
+  const groups = Object.keys(CFG.groups), g = (PARAMS.get("g") || "").toUpperCase();
+  if (groups.includes(g)) return [g, "link"];
+  let s = null;
+  try { s = localStorage.getItem("listening_formal_group"); } catch (e) {}
+  if (!groups.includes(s)) {
+    s = pick(groups);
+    try { localStorage.setItem("listening_formal_group", s); } catch (e) {}
+  }
+  return [s, "random"];
 }
 
 // One clip. It counts as heard once playback has started: a listener who plays a clip several times need not let
@@ -240,8 +255,6 @@ function progress() {
 
 // ---------- start (always in English; the language chosen here applies from the next page on)
 function intro() {
-  const groups = Object.keys(CFG.groups);
-  const g = PARAMS.get("g") && groups.includes(PARAMS.get("g").toUpperCase()) ? PARAMS.get("g").toUpperCase() : (groups.length === 1 ? groups[0] : "");
   const code = S ? S.listener.code : myCode();
   document.documentElement.lang = "en";
   const page = el(`<div>
@@ -258,7 +271,6 @@ function intro() {
       <div class="field"><span>Your participant code (given automatically)</span><code id="code" style="font-size:18px"></code></div>
       <label class="field"><span>Preferred language / 首选语言</span><select id="lang"><option value="">choose / 请选择</option><option value="en">English</option><option value="zh">中文</option></select></label>
       <p class="hint">选择“中文”后，从下一页开始所有说明都是中文。</p>
-      <label class="field" id="gf"><span>Group (given in your invitation)</span><select id="group"><option value="">choose</option>${groups.map(x => `<option>${x}</option>`).join("")}</select></label>
       <label><input type="checkbox" id="hp"> I am wearing headphones and I am in a quiet place.</label>
     </div>
     <p class="hint">The recordings come from the <a href="https://zenodo.org/records/16874898">Saarbruecken Voice Database</a>
@@ -267,22 +279,21 @@ function intro() {
     loudness and in part processed. Please do not pass them on.</p></div>`);
   const f = id => page.querySelector("#" + id);
   f("code").textContent = code;
-  if (g) { f("group").value = g; f("gf").style.display = "none"; }
   if (["en", "zh"].includes(PARAMS.get("lang"))) f("lang").value = PARAMS.get("lang");
-  if (S) { f("lang").value = lang(S); f("group").value = S.group; f("hp").checked = true; }   // came back from the first page
-  if (AUTO) { f("hp").checked = true; if (!f("lang").value) f("lang").value = "en"; if (!g) f("group").selectedIndex = 1; }
-  const ready = () => f("lang").value && f("group").value && f("hp").checked;
+  if (S) { f("lang").value = lang(S); f("hp").checked = true; }   // came back from the first page
+  if (AUTO) { f("hp").checked = true; if (!f("lang").value) f("lang").value = "en"; }
+  const ready = () => f("lang").value && f("hp").checked;
   const update = screen([page], ready, "Please fill in every field.", () => {
-    const grp = f("group").value, listener = { code, lang: f("lang").value };
-    if (S && S.group === grp) { S.listener = listener; S.i = 0; save(); return render(); }
-    if (S && S.ans.length > 2 && !confirm("Changing the group discards the answers you have given so far. Change it?")) return;
+    const listener = { code, lang: f("lang").value };
+    if (S) { S.listener = listener; S.i = 0; save(); return render(); }      // came back from the first page: same group and order
+    const [grp, assigned] = myGroup();
     const c = CFG.groups[grp];
     const steps = [{ t: "demo" }, { t: "p1intro" }];
     shuffle(c.p1).forEach(id => steps.push({ t: "p1", id }));
     steps.push({ t: "p2intro" });
     shuffle(c.p2).forEach(p => steps.push({ t: "p2", ref: p.ref, items: shuffle(p.items) }));
     steps.push({ t: "done" });
-    S = { listener, group: grp, steps, ans: [], i: 0, started: new Date().toISOString(), finished: null };
+    S = { listener, group: grp, assigned, steps, ans: [], i: 0, started: new Date().toISOString(), finished: null };
     save(); render();
   }, "Start");
   page.addEventListener("input", update);
@@ -365,7 +376,7 @@ function results() {
     if (s.t === "p1") trials.push({ part: 1, order: i, clip: s.id, quality: a.quality, voice: a.voice, plays: a.plays, starts: a.starts, ms: a.ms, visits: a.visits });
     if (s.t === "p2") s.items.forEach((id, k) => trials.push({ part: 2, order: i, position: k + 1, reference: s.ref, clip: id, same_speaker: a.same[k], plays: a.plays[k], starts: a.starts[k], ms_page: a.ms, visits_page: a.visits }));
   });
-  return { build: CFG.build, listener: { code: S.listener.code, lang: lang(S) }, group: S.group, started: S.started, finished: S.finished, autotest: AUTO, user_agent: navigator.userAgent, trials };
+  return { build: CFG.build, listener: { code: S.listener.code, lang: lang(S) }, group: S.group, group_assigned: S.assigned || null, started: S.started, finished: S.finished, autotest: AUTO, user_agent: navigator.userAgent, trials };
 }
 
 function render() { progress(); document.documentElement.lang = lang(S); const s = S.steps[S.i]; STEP[s.t](s, S.ans[S.i] || null); }
