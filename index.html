@@ -60,11 +60,11 @@ const TEXT = {
     same: [[5, "Definitely yes"], [4, "Probably yes"], [3, "Not sure"], [2, "Probably not"], [1, "Definitely not"]],
     back: "Back", next: "Next", notPlayed: "not played yet", played: "✓ played",
     demo: `<div><h1>Before you start: examples</h1>
-      <p>Listen to each example once. They show the range of what you will hear. Set the volume to a comfortable
+      <p>Listen to each example. They show the range of what you will hear. Set the volume to a comfortable
       level now and then leave it unchanged.</p></div>`,
-    demoWhy: "Play every example to the end.",
+    demoWhy: "Listen to every example.",
     p1intro: n => `<div><h1>Part 1 of 2: quality and voice</h1>
-      <p>You will hear ${n} recordings, one at a time. Play each one to the end, then answer two questions.</p>
+      <p>You will hear ${n} recordings, one at a time. Listen to each one, then answer two questions.</p>
       <h2>Question 1: overall quality</h2>
       <p>How good does the recording sound overall? This is your general impression, and everything counts:
       a hoarse or breathy voice lowers it, and so does robotic, distorted, muffled or noisy sound.</p>
@@ -80,7 +80,7 @@ const TEXT = {
     q1hint: "Everything counts: the voice and the sound of the recording.",
     q2: "2. How healthy does the speaker's voice sound?",
     q2hint: "Only the voice. Robotic, muffled or noisy sound counts in question 1, not here.",
-    p1why: "Play the recording to the end and answer both questions.",
+    p1why: "Listen to the recording and answer both questions.",
     p2intro: (n, k) => `<div><h1>Part 2 of 2: same speaker?</h1>
       <p>There are ${n} pages. On each page you first hear a <b>reference</b> recording of one person, who has a
       voice problem, and then ${NUM[k]} other recordings.</p>
@@ -93,7 +93,7 @@ const TEXT = {
     p2count: (k, n) => `Part 2 · page ${k} of ${n}`,
     ref: "Reference", rec: k => "Recording " + k,
     q3: "Could this be the reference speaker with a healthy voice?",
-    p2why: k => `Play the reference and all ${NUM[k]} recordings, and answer for each.`,
+    p2why: k => `Listen to the reference and all ${NUM[k]} recordings, and answer for each.`,
     done: `<div><h1>Finished. Thank you!</h1>
       <p><b>One last step:</b> your answers are in the file <code></code>. Download it and send it to the person
       who invited you.</p>
@@ -113,10 +113,10 @@ const TEXT = {
     same: [[5, "肯定是"], [4, "可能是"], [3, "不确定"], [2, "可能不是"], [1, "肯定不是"]],
     back: "返回", next: "下一页", notPlayed: "尚未播放", played: "✓ 已播放",
     demo: `<div><h1>开始之前：示例</h1>
-      <p>请把每个示例完整听一遍。它们展示了你将听到的录音的大致范围。请现在把音量调到舒适的大小，之后不要再改动。</p></div>`,
-    demoWhy: "请把每个示例完整播放一遍。",
+      <p>请把每个示例都听一遍。它们展示了你将听到的录音的大致范围。请现在把音量调到舒适的大小，之后不要再改动。</p></div>`,
+    demoWhy: "请把每个示例都听一遍。",
     p1intro: n => `<div><h1>第 1 部分（共 2 部分）：质量和嗓音</h1>
-      <p>你将听到 ${n} 段录音，每次一段。请把每段录音完整听完，然后回答两个问题。</p>
+      <p>你将听到 ${n} 段录音，每次一段。请听每段录音，然后回答两个问题。</p>
       <h2>问题 1：整体质量</h2>
       <p>这段录音整体听起来有多好？这是你的总体印象，所有因素都算：嗓音嘶哑或有气息声会降低评分，声音机械、失真、发闷或有噪声也会降低评分。</p>
       <h2>问题 2：嗓音听起来有多健康</h2>
@@ -129,7 +129,7 @@ const TEXT = {
     q1hint: "所有因素都算：嗓音和录音的音质。",
     q2: "2. 说话人的嗓音听起来有多健康？",
     q2hint: "只评价嗓音。声音机械、发闷或有噪声算在问题 1 里，不算在这里。",
-    p1why: "请把录音完整听完，并回答两个问题。",
+    p1why: "请听这段录音，并回答两个问题。",
     p2intro: (n, k) => `<div><h1>第 2 部分（共 2 部分）：是同一个说话人吗？</h1>
       <p>共有 ${n} 页。每一页先听一段<b>参考</b>录音，说话人有嗓音问题；然后再听 ${k} 段其他录音。</p>
       <p><b>请想象参考说话人嗓音健康时听起来是什么样。</b>对这 ${k} 段录音中的每一段，请判断它是否可能是这个人。</p>
@@ -138,7 +138,7 @@ const TEXT = {
     p2count: (k, n) => `第 2 部分 · 第 ${k} 页，共 ${n} 页`,
     ref: "参考", rec: k => "录音 " + k,
     q3: "这可能是嗓音健康时的参考说话人吗？",
-    p2why: k => `请播放参考录音和全部 ${k} 段录音，并逐一作答。`,
+    p2why: k => `请听参考录音和全部 ${k} 段录音，并逐一作答。`,
     done: `<div><h1>完成了，谢谢！</h1>
       <p><b>最后一步：</b>你的答案保存在文件 <code></code> 中。请下载这个文件，并发给邀请你的人。</p>
       <div class="nav"><button class="plain" id="back">返回</button><button id="dl">下载我的答案</button></div>
@@ -177,18 +177,20 @@ function myCode() {
   return c;
 }
 
-// One clip. It counts as heard once it has played to the end.
-function player(id, label, changed, plays0) {
+// One clip. It counts as heard once playback has started: a listener who plays a clip several times need not let
+// every pass run to the end. starts = number of times playback started, plays = number of times it reached the end.
+function player(id, label, changed, plays0, starts0) {
   const d = el(`<div class="pl"><span class="lab"></span><audio controls preload="auto" controlslist="nodownload noplaybackrate" src="audio/${id}.wav"></audio><span class="tick"></span></div>`);
   const lab = d.querySelector(".lab"), a = d.querySelector("audio");
   if (label) lab.textContent = label; else lab.remove();
   d.querySelector(".tick").textContent = L().notPlayed;
   const heard = () => { d.classList.add("heard"); d.querySelector(".tick").textContent = L().played; };
-  d.plays = plays0 || 0;            // plays of an earlier visit of the page count
-  if (d.plays) heard();
-  a.addEventListener("play", () => document.querySelectorAll("audio").forEach(o => { if (o !== a) o.pause(); }));
-  a.addEventListener("ended", () => { d.plays++; heard(); changed(); });
-  if (AUTO && !d.plays) { d.plays = 1; d.classList.add("heard"); }
+  d.plays = plays0 || 0;            // counts of an earlier visit of the page carry over
+  d.starts = starts0 || d.plays;
+  if (d.starts) heard();
+  a.addEventListener("play", () => { document.querySelectorAll("audio").forEach(o => { if (o !== a) o.pause(); }); d.starts++; heard(); changed(); });
+  a.addEventListener("ended", () => { d.plays++; changed(); });
+  if (AUTO && !d.starts) { d.starts = d.plays = 1; d.classList.add("heard"); }
   return d;
 }
 
@@ -304,33 +306,33 @@ const STEP = {
     const cards = CFG.demos.map((d, k) => {
       const c = el(`<div class="card"><p style="margin-top:0"></p></div>`);
       c.querySelector("p").textContent = lang(S) === "zh" && d.text_zh || d.text;
-      const p = player(d.id, "", () => update(), prev && prev.plays[k]);
+      const p = player(d.id, "", () => update(), prev && prev.plays[k], prev && prev.starts && prev.starts[k]);
       players.push(p); c.appendChild(p); return c;
     });
-    const update = step([el(L().demo), ...cards], () => players.every(p => p.plays > 0), L().demoWhy,
-      () => ({ plays: players.map(p => p.plays) }));
+    const update = step([el(L().demo), ...cards], () => players.every(p => p.starts > 0), L().demoWhy,
+      () => ({ plays: players.map(p => p.plays), starts: players.map(p => p.starts) }));
   },
   p1intro() {
     step([el(L().p1intro(nOf("p1")[1]))], () => true, "", () => null, L().p1begin);
   },
   p1(s, prev) {
     const card = el(`<div class="card"></div>`);
-    const p = player(s.id, "", () => update(), prev && prev.plays);
+    const p = player(s.id, "", () => update(), prev && prev.plays, prev && prev.starts);
     const q1 = scale("q1", L().quality, false, () => update(), prev && prev.quality), q2 = scale("q2", L().voice, false, () => update(), prev && prev.voice);
     const line = (cls, text) => { const x = el(cls === "q" ? `<div class="q"></div>` : `<p class="hint"></p>`); x.textContent = text; return x; };
     card.append(p, line("q", L().q1), line("hint", L().q1hint), q1, line("q", L().q2), line("hint", L().q2hint), q2);
     const count = el(`<div class="count"></div>`); count.textContent = L().p1count(...nOf("p1"));
-    const update = step([count, card], () => p.plays > 0 && q1.value && q2.value, L().p1why,
-      ms => ({ quality: q1.value, voice: q2.value, plays: p.plays, ...tally(prev, ms) }));
+    const update = step([count, card], () => p.starts > 0 && q1.value && q2.value, L().p1why,
+      ms => ({ quality: q1.value, voice: q2.value, plays: p.plays, starts: p.starts, ...tally(prev, ms) }));
   },
   p2intro() {
     step([el(L().p2intro(nOf("p2")[1], S.steps.find(s => s.t === "p2").items.length))], () => true, "", () => null, L().p2begin);
   },
   p2(s, prev) {
-    const ref = player(s.ref, L().ref, () => update(), prev && prev.ref_plays);
+    const ref = player(s.ref, L().ref, () => update(), prev && prev.ref_plays, prev && prev.ref_starts);
     const refCard = el(`<div class="card"></div>`); refCard.appendChild(ref);
     const rows = s.items.map((id, k) => {
-      const c = el(`<div class="card"></div>`), p = player(id, L().rec(k + 1), () => update(), prev && prev.plays[k]);
+      const c = el(`<div class="card"></div>`), p = player(id, L().rec(k + 1), () => update(), prev && prev.plays[k], prev && prev.starts && prev.starts[k]);
       const q = scale("s" + k, L().same, false, () => update(), prev && prev.same[k]);
       const text = el(`<div class="q"></div>`); text.textContent = L().q3;
       c.append(p, text, q);
@@ -338,8 +340,8 @@ const STEP = {
     });
     const count = el(`<div class="count"></div>`); count.textContent = L().p2count(...nOf("p2"));
     const update = step([count, refCard, ...rows.map(r => r.c)],
-      () => ref.plays > 0 && rows.every(r => r.p.plays > 0 && r.q.value), L().p2why(s.items.length),
-      ms => ({ same: rows.map(r => r.q.value), plays: rows.map(r => r.p.plays), ref_plays: ref.plays, ...tally(prev, ms) }));
+      () => ref.starts > 0 && rows.every(r => r.p.starts > 0 && r.q.value), L().p2why(s.items.length),
+      ms => ({ same: rows.map(r => r.q.value), plays: rows.map(r => r.p.plays), starts: rows.map(r => r.p.starts), ref_plays: ref.plays, ref_starts: ref.starts, ...tally(prev, ms) }));
   },
   done() {
     const R = results(), text = JSON.stringify(R, null, 1), name = `listening_${S.listener.code.replace(/[^A-Za-z0-9_-]/g, "_")}_${S.group}.json`;
@@ -360,8 +362,8 @@ function results() {
   const trials = [];
   S.steps.forEach((s, i) => {
     const a = S.ans[i];
-    if (s.t === "p1") trials.push({ part: 1, order: i, clip: s.id, quality: a.quality, voice: a.voice, plays: a.plays, ms: a.ms, visits: a.visits });
-    if (s.t === "p2") s.items.forEach((id, k) => trials.push({ part: 2, order: i, position: k + 1, reference: s.ref, clip: id, same_speaker: a.same[k], plays: a.plays[k], ms_page: a.ms, visits_page: a.visits }));
+    if (s.t === "p1") trials.push({ part: 1, order: i, clip: s.id, quality: a.quality, voice: a.voice, plays: a.plays, starts: a.starts, ms: a.ms, visits: a.visits });
+    if (s.t === "p2") s.items.forEach((id, k) => trials.push({ part: 2, order: i, position: k + 1, reference: s.ref, clip: id, same_speaker: a.same[k], plays: a.plays[k], starts: a.starts[k], ms_page: a.ms, visits_page: a.visits }));
   });
   return { build: CFG.build, listener: { code: S.listener.code, lang: lang(S) }, group: S.group, started: S.started, finished: S.finished, autotest: AUTO, user_agent: navigator.userAgent, trials };
 }
