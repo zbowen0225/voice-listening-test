@@ -67,19 +67,19 @@ const TEXT = {
       <p>You will hear ${n} recordings, one at a time. Listen to each one, then answer two questions.</p>
       <h2>Question 1: overall quality</h2>
       <p>How good does the recording sound overall? This is your general impression, and everything counts:
-      a hoarse or breathy voice lowers it, and so does robotic, distorted, muffled or noisy sound.</p>
+      a hoarse or breathy voice lowers it, and so does speech that sounds unnatural or robotic, distorted, muffled or noisy.</p>
       <h2>Question 2: how healthy the voice sounds</h2>
       <p>A healthy voice is clear and steady. An unhealthy voice is hoarse, breathy (you hear air escaping), rough,
       strained, or it breaks and fades.</p>
-      <p>Judge only the speaker's voice here. A recording can sound robotic, muffled or noisy and still have a
+      <p>Judge only the speaker's voice here. A recording can sound unnatural, robotic, distorted, muffled or noisy and still have a
       healthy voice: those things count in question 1, not in question 2.</p>
       <p>You can play a recording more than once.</p></div>`,
     p1begin: "Begin part 1",
     p1count: (k, n) => `Part 1 · recording ${k} of ${n}`,
     q1: "1. Overall, how good does this recording sound?",
-    q1hint: "Everything counts: the voice and the sound of the recording.",
+    q1hint: "Everything counts: a hoarse or breathy voice, and also speech that sounds unnatural or robotic, distorted, muffled or noisy.",
     q2: "2. How healthy does the speaker's voice sound?",
-    q2hint: "Only the voice. Robotic, muffled or noisy sound counts in question 1, not here.",
+    q2hint: "Only the voice. Unnatural, robotic, distorted, muffled or noisy sound counts in question 1, not here.",
     p1why: "Listen to the recording and answer both questions.",
     p2intro: (n, k) => `<div><h1>Part 2 of 2: same speaker?</h1>
       <p>There are ${n} pages. On each page you first hear a <b>reference</b> recording of one person, who has a
@@ -118,17 +118,17 @@ const TEXT = {
     p1intro: n => `<div><h1>第 1 部分（共 2 部分）：质量和嗓音</h1>
       <p>你将听到 ${n} 段录音，每次一段。请听每段录音，然后回答两个问题。</p>
       <h2>问题 1：整体质量</h2>
-      <p>这段录音整体听起来有多好？这是你的总体印象，所有因素都算：嗓音嘶哑或有气息声会降低评分，声音机械、失真、发闷或有噪声也会降低评分。</p>
+      <p>这段录音整体听起来有多好？这是你的总体印象，所有因素都算：嗓音嘶哑或有气息声会降低评分，声音不自然（像合成的）、机械、失真、发闷或有噪声也会降低评分。</p>
       <h2>问题 2：嗓音听起来有多健康</h2>
       <p>健康的嗓音清晰而稳定。不健康的嗓音嘶哑、有气息声（能听到漏气）、粗糙、紧张费力，或者会中断、变弱。</p>
-      <p>这里只评价说话人的嗓音。一段录音即使听起来机械、发闷或有噪声，嗓音也可能是健康的：这些因素算在问题 1 里，不算在问题 2 里。</p>
+      <p>这里只评价说话人的嗓音。一段录音即使听起来不自然、机械、失真、发闷或有噪声，嗓音也可能是健康的：这些因素算在问题 1 里，不算在问题 2 里。</p>
       <p>每段录音可以播放多次。</p></div>`,
     p1begin: "开始第 1 部分",
     p1count: (k, n) => `第 1 部分 · 第 ${k} 段，共 ${n} 段`,
     q1: "1. 这段录音整体听起来有多好？",
-    q1hint: "所有因素都算：嗓音和录音的音质。",
+    q1hint: "所有因素都算：嗓音嘶哑或有气息声，以及声音不自然（像合成的）、机械、失真、发闷或有噪声。",
     q2: "2. 说话人的嗓音听起来有多健康？",
-    q2hint: "只评价嗓音。声音机械、发闷或有噪声算在问题 1 里，不算在这里。",
+    q2hint: "只评价嗓音。声音不自然、机械、失真、发闷或有噪声算在问题 1 里，不算在这里。",
     p1why: "请听这段录音，并回答两个问题。",
     p2intro: (n, k) => `<div><h1>第 2 部分（共 2 部分）：是同一个说话人吗？</h1>
       <p>共有 ${n} 页。每一页先听一段<b>参考</b>录音，说话人有嗓音问题；然后再听 ${k} 段其他录音。</p>
