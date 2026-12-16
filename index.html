@@ -242,17 +242,18 @@ const STEP = {
   },
   p3intro() {
     const n = S.steps.filter(s => s.t === "p3").length;
-    step([el(`<div><h1>Part 3 of 3: which is more fluent?</h1>
+    step([el(`<div><h1>Part 3 of 3: which sounds more natural?</h1>
       <p>There are ${n} pairs. The two recordings of a pair, A and B, are the same sentence from the same speaker.
-      Say which one sounds more fluent: spoken at a more natural, comfortable pace, without dragging or rushing.</p>
+      Say which one sounds more natural: more like the way people normally speak. Listen to the sentence as a
+      whole: its pace, rhythm and pauses.</p>
       <p>If you hear no difference, choose “No difference”.</p></div>`)], () => true, "", () => null, "Begin part 3");
   },
   p3(s, prev) {
     const card = el(`<div class="card"></div>`);
     const a = player(s.pair[0], "A", () => update(), prev && prev.plays[0]), b = player(s.pair[1], "B", () => update(), prev && prev.plays[1]);
     const q = scale("pref", [["A", ""], ["B", ""], ["same", ""]], false, () => update(), prev && prev.choice);
-    q.querySelectorAll("span").forEach((x, k) => x.textContent = ["A is more fluent", "B is more fluent", "No difference"][k]);
-    card.append(a, el(`<div style="height:10px"></div>`), b, el(`<div class="q">Which one sounds more fluent?</div>`), q);
+    q.querySelectorAll("span").forEach((x, k) => x.textContent = ["A is more natural", "B is more natural", "No difference"][k]);
+    card.append(a, el(`<div style="height:10px"></div>`), b, el(`<div class="q">Which one sounds more natural?</div>`), q);
     const update = step([el(`<div class="count">Part 3 · pair ${nOf("p3")}</div>`), card],
       () => a.plays > 0 && b.plays > 0 && q.value, "Play both recordings to the end and choose one answer.",
       ms => ({ choice: q.value, plays: [a.plays, b.plays], ...tally(prev, ms) }));
